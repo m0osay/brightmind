@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+# Brightmind: a living homeschool campus
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Brightmind is a campus for homeschool kids. Lessons change shape to fit how each child's brain works, kids learn at small peer tables instead of alone, every message passes a safety firewall, and parents get an AI co-pilot that plans the week.
 
-Currently, two official plugins are available:
+Built with **Claude Code**. React 19, TypeScript, Vite and Tailwind CSS.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+![The Living Village](screenshots/1-village.png)
 
-## React Compiler
+## The five-step demo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Press keys **1–5**, or use the dark bar at the bottom of the screen.
 
-## Expanding the Oxlint configuration
+| Key | Stop | What it shows |
+|---|---|---|
+| 1 | Living Village | An illustrated campus where each building is a subject, with live peer activity |
+| 2 | Brain-Lens Morph | A dense textbook page morphs into a playable circuit lab, a 4-minute ADHD sprint, or a dyslexia-friendly read-aloud view |
+| 3 | Co-Op Peer Table | Maya, Leo and Zoe solve a shared circuit board; the AI guide stays the smallest voice (78% peer talk, 22% AI) and won't hand over answers |
+| 4 | Safety Firewall Test | Home addresses, phone numbers, social handles and "just give me the answer" prompts are blocked before they're sent and logged for parents |
+| 5 | Parent Autopilot | Four agents plan the whole week, mapped to Maryland standards, with off-screen activities, peer pods and local co-op meetups |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+| | |
+|---|---|
+| ![Textbook friction preview](screenshots/2-textbook-friction.png) | ![Visual circuit lab](screenshots/3-visual-lab.png) |
+| ![Peer table and safety firewall](screenshots/4-peer-table-safety.png) | ![Parent autopilot](screenshots/5-parent-autopilot.png) |
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Run it
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173.
+
+## Notes
+
+This is a front-end demo: the learner (Maya), her peers, co-op events and safety events are sample data, and the safety firewall runs as client-side pattern checks in `src/lib/sentinel.ts`.
+
+A presentation script for walking an audience through the demo is in [PRESENTATION_SCRIPT.md](PRESENTATION_SCRIPT.md).

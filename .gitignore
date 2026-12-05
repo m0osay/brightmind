@@ -26,3 +26,4 @@ dist-ssr
 # Local build output and tool settings
 artifact-dist
 .claude
+.playwright-mcp
