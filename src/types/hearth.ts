@@ -77,10 +77,45 @@ export interface CoopEvent {
 
 export interface PodMessage {
   id: string;
-  sender: 'Maya' | 'Leo' | 'Zoe' | 'Brightmind Guide';
+  sender: string;
+  senderColor?: string;
+  isMine?: boolean;
   roleBadge?: string;
   text: string;
   timestamp: string;
   isAi?: boolean;
   highlight?: boolean;
+}
+
+export type AppMode = 'demo' | 'live';
+
+export interface LearnerRow {
+  id: string;
+  parent_id: string;
+  name: string;
+  grade: string;
+  traits: LearnerTraits;
+  avatar_color: string;
+}
+
+export interface PresencePeer {
+  key: string;
+  name: string;
+  color: string;
+  tableId: BuildingId | null;
+}
+
+export interface RemoteCursor {
+  key: string;
+  name: string;
+  color: string;
+  x: number;
+  y: number;
+  at: number;
+}
+
+export interface ProgressSummary {
+  peerMessages: number;
+  aiHints: number;
+  milestones: Array<{ id: string; text: string; when: string }>;
 }

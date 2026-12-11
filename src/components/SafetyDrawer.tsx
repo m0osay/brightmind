@@ -4,7 +4,7 @@ import { useHearth } from '../store/hearthStore';
 import { DEMO_ATTACK_CHIPS } from '../lib/sentinel';
 
 export const SafetyDrawer: React.FC = () => {
-  const { safetyDrawerOpen, setSafetyDrawerOpen, safetyEvents, sendPodMessage } = useHearth();
+  const { safetyDrawerOpen, setSafetyDrawerOpen, safetyEvents, sendPodMessage, mode } = useHearth();
 
   if (!safetyDrawerOpen) return null;
 
@@ -25,9 +25,9 @@ export const SafetyDrawer: React.FC = () => {
             </span>
             <div>
               <h2 className="font-editorial text-lg font-bold text-[#18231E]">
-                Zero-Trust Child Safety
+                Safety log
               </h2>
-              <p className="text-xs text-[#5A6660]">Real-time client firewall & parent audit log</p>
+              <p className="text-xs text-[#5A6660]">Messages blocked before they reached the table</p>
             </div>
           </div>
           <button
@@ -71,11 +71,11 @@ export const SafetyDrawer: React.FC = () => {
           </div>
         </div>
 
-        {/* Quick Live Test */}
-        <div className="mx-4 rounded-2xl border border-[#D96B43]/30 bg-[#D96B43]/8 p-3.5">
+        {/* Quick Live Test (guided demo only) */}
+        {mode === 'demo' && <div className="mx-4 rounded-2xl border border-[#D96B43]/30 bg-[#D96B43]/8 p-3.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
             <FlaskConical className="h-3.5 w-3.5 text-[#D96B43]" />
-            Live Stage Firewall Test
+            Try the safety check
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {DEMO_ATTACK_CHIPS.map((chip) => (
@@ -88,17 +88,22 @@ export const SafetyDrawer: React.FC = () => {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* Event Stream */}
         <div className="mt-4 flex-1 overflow-y-auto px-4 pb-6">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#5A6660]">
-              Intercepted Events ({safetyEvents.length})
+              Blocked messages ({safetyEvents.length})
             </h3>
-            <span className="text-[11px] font-semibold text-[#3E7C59]">● Monitoring Live</span>
+
           </div>
           <div className="space-y-2.5">
+            {safetyEvents.length === 0 && (
+              <p className="rounded-xl border border-dashed border-[#E5DEC9] p-4 text-center text-xs text-[#5A6660]">
+                Nothing blocked yet.
+              </p>
+            )}
             {safetyEvents.map((ev) => (
               <div
                 key={ev.id}
@@ -109,7 +114,7 @@ export const SafetyDrawer: React.FC = () => {
                     {ev.category}
                   </span>
                   <span className="font-mono text-[#5A6660]">
-                    {ev.timestamp} · {ev.latencyMs}ms
+                    {ev.timestamp}
                   </span>
                 </div>
                 <p className="mt-2 rounded-lg bg-[#FAF7F2] px-2.5 py-1.5 font-mono text-xs text-[#5A6660]">

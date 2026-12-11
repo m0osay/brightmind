@@ -15,14 +15,14 @@ export const LocalCoopMap: React.FC = () => {
         <div>
           <span className="inline-flex items-center gap-1 rounded-full bg-[#3E7C59]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#2B5D41]">
             <MapPin className="h-3 w-3" />
-            Maryland Local Co-Op Network
+            Local co-ops
           </span>
           <h2 className="mt-1 font-editorial text-xl font-bold text-[#18231E]">
-            Real-World Verified Family Meetups
+            Meet families in person
           </h2>
         </div>
         <span className="rounded-full border border-[#E5DEC9] bg-[#FAF7F2] px-3 py-1 text-xs font-bold text-[#18231E]">
-          {rsvpEvents.length} RSVP’d this week
+          {rsvpEvents.length} going
         </span>
       </div>
 
@@ -123,7 +123,7 @@ export const LocalCoopMap: React.FC = () => {
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3E7C59]">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Verified Host
+                Parent host
               </span>
             </div>
 
@@ -160,10 +160,10 @@ export const LocalCoopMap: React.FC = () => {
             {isRsvped ? (
               <>
                 <Check className="h-4 w-4" />
-                RSVP Confirmed (Click to Cancel)
+                You’re going · Cancel
               </>
             ) : (
-              '1-Click Parent RSVP'
+              'RSVP for our family'
             )}
           </button>
         </div>

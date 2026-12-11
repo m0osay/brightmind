@@ -3,7 +3,7 @@ import { ShieldCheck, X, ArrowUpRight } from 'lucide-react';
 import { useHearth } from '../store/hearthStore';
 
 export const SafetyToast: React.FC = () => {
-  const { latestToast, dismissToast, setSafetyDrawerOpen } = useHearth();
+  const { latestToast, dismissToast, setSafetyDrawerOpen, role } = useHearth();
 
   if (!latestToast) return null;
 
@@ -17,14 +17,14 @@ export const SafetyToast: React.FC = () => {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-[#3E7C59] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Intercepted in {latestToast.latencyMs}ms
+                Not sent
               </span>
               <span className="text-[11px] font-semibold text-[#5A6660]">
                 {latestToast.category === 'pii'
-                  ? 'PII Firewall'
+                  ? 'Private info'
                   : latestToast.category === 'prompt-injection'
-                    ? 'Prompt-Injection Shield'
-                    : 'Tone Guard'}
+                    ? 'Asking for answers'
+                    : 'Unkind words'}
               </span>
             </div>
             <p className="mt-1.5 text-sm font-semibold text-[#18231E] leading-snug">
@@ -33,16 +33,16 @@ export const SafetyToast: React.FC = () => {
             <p className="mt-1 rounded-lg bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-mono text-[#5A6660] line-through decoration-[#D96B43]/70">
               {latestToast.maskedText}
             </p>
-            <button
+            {role === 'parent' && <button
               onClick={() => {
                 dismissToast();
                 setSafetyDrawerOpen(true);
               }}
               className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#3E7C59] hover:underline"
             >
-              Inspect in Parent Safety Audit
+              Open safety log
               <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
+            </button>}
           </div>
           <button
             onClick={dismissToast}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, Users, ArrowRight } from 'lucide-react';
-import type { BuildingId } from '../../types/hearth';
+import type { BuildingId, PresencePeer } from '../../types/hearth';
 import { CAMPUS_BUILDINGS, type CampusBuilding } from './campusData';
 
 interface PeerWalker {
@@ -52,6 +52,8 @@ interface IsometricCampusProps {
   onHoverBuilding: (id: BuildingId | null) => void;
   onSelectBuilding: (building: CampusBuilding) => void;
   zoomingBuilding: BuildingId | null;
+  /** Live mode: real learners online (replaces the sample walkers and counts) */
+  livePeers?: PresencePeer[];
 }
 
 export const IsometricCampus: React.FC<IsometricCampusProps> = ({
@@ -59,7 +61,20 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
   onHoverBuilding,
   onSelectBuilding,
   zoomingBuilding,
+  livePeers,
 }) => {
+  const isLive = Boolean(livePeers);
+  const countFor = (b: CampusBuilding) =>
+    livePeers ? livePeers.filter((p) => p.tableId === b.id).length : b.peersCount;
+  const walkers: PeerWalker[] = livePeers
+    ? livePeers.slice(0, 6).map((p, i) => ({
+        id: p.key,
+        name: p.name,
+        color: p.color,
+        bubble: '',
+        path: WALKERS[i % WALKERS.length].path.map((pt) => ({ x: pt.x + Math.floor(i / 3) * 40, y: pt.y })),
+      }))
+    : WALKERS;
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -75,11 +90,11 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
       <div className="pointer-events-none absolute left-4 top-4 z-10 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E09F3E]/35 bg-white/90 px-3 py-1 text-xs font-bold text-[#18231E] shadow-xs backdrop-blur-xs">
           <span className="h-2 w-2 rounded-full bg-[#3E7C59]" />
-          14 Parent-Verified Peers Online
+          {isLive ? `${livePeers!.length} ${livePeers!.length === 1 ? 'learner' : 'learners'} online` : '14 learners online'}
         </span>
         <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#18231E]/80 px-3 py-1 text-[11px] font-semibold text-[#FAF7F2]">
           <Sparkles className="h-3 w-3 text-[#E09F3E]" />
-          Click The Workshop to enter Maya’s Lab
+          Tap a building to join its table
         </span>
       </div>
 
@@ -196,7 +211,7 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
                   opacity={isHovered ? 0.18 : 0.11}
                 />
 
-                {/* Active pulse ring for Maya's Workshop */}
+                {/* Active pulse ring for the Workshop */}
                 {isWorkshop && (
                   <ellipse
                     cx="0"
@@ -266,7 +281,7 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
                     fontWeight="600"
                     fill={isHovered || isWorkshop ? '#E09F3E' : '#5A6660'}
                   >
-                    {b.peersCount} peers · {isWorkshop ? 'Enter Lab →' : 'View Pod'}
+                    {countFor(b)} at table · {isWorkshop ? 'Lesson →' : 'Join →'}
                   </text>
                 </g>
               </g>
@@ -274,7 +289,7 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
           })}
 
           {/* Animated Verified Peer Avatars + Speech Bubbles */}
-          {WALKERS.map((w) => {
+          {walkers.map((w) => {
             const pos = w.path[tick % w.path.length];
             const bubbleWidth = Math.max(148, w.bubble.length * 6.2 + 24);
             return (
@@ -291,12 +306,12 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
                   {w.name[0]}
                 </text>
                 {/* Floating speech bubble */}
-                <g transform="translate(12, -26)">
+                {w.bubble && <g transform="translate(12, -26)">
                   <rect x="0" y="0" width={bubbleWidth} height="22" rx="11" fill="#FFFFFF" stroke="#E5DEC9" strokeWidth="1" />
                   <text x="10" y="14" fontSize="9.5" fontWeight="600" fill="#18231E">
                     “{w.bubble}”
                   </text>
-                </g>
+                </g>}
               </g>
             );
           })}
@@ -328,7 +343,7 @@ export const IsometricCampus: React.FC<IsometricCampusProps> = ({
             <span className="font-editorial text-base font-bold text-[#18231E]">{hovered.name}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#3E7C59]/12 px-2 py-0.5 text-[11px] font-bold text-[#2B5D41]">
               <Users className="h-3 w-3" />
-              {hovered.peersCount} active
+              {countFor(hovered)} at table
             </span>
           </div>
           <p className="mt-0.5 text-xs text-[#5A6660]">{hovered.subtitle}</p>

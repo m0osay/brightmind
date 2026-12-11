@@ -20,9 +20,9 @@ export const CAMPUS_BUILDINGS: CampusBuilding[] = [
   {
     id: 'workshop',
     name: 'The Workshop',
-    subtitle: 'Physics & Lunar Circuits · Maya’s Pod',
+    subtitle: 'Physics & Lunar Circuits',
     peersCount: 3,
-    highlightTag: 'Maya’s Active Pod',
+    highlightTag: 'Circuits lab',
     neuroTags: ['Visual Lab', 'Hands-On', 'ADHD Sprint'],
     x: 235,
     y: 235,

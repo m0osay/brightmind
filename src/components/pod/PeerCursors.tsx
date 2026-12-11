@@ -1,7 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import { useHearth } from '../../store/hearthStore';
 
+const LiveCursors: React.FC = () => {
+  const { remoteCursors } = useHearth();
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+      {remoteCursors.map((c) => (
+        <div
+          key={c.key}
+          className="absolute transition-all duration-100 ease-linear"
+          style={{ left: `${c.x}%`, top: `${c.y}%` }}
+        >
+          <svg width="20" height="22" viewBox="0 0 20 22" className="drop-shadow-md">
+            <path d="M2 2L17 10L10 12L7 19L2 2Z" fill={c.color} stroke="#FFFFFF" strokeWidth="1.8" strokeLinejoin="round" />
+          </svg>
+          <div
+            className="ml-3 -mt-1 inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold text-white shadow-md"
+            style={{ backgroundColor: c.color }}
+          >
+            {c.name}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export const PeerCursors: React.FC = () => {
+  const { mode } = useHearth();
+  return mode === 'live' ? <LiveCursors /> : <DemoCursors />;
+};
+
+const DemoCursors: React.FC = () => {
   const { circuitState, circuitMetrics } = useHearth();
   const [step, setStep] = useState(0);
 

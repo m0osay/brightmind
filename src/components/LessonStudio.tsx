@@ -41,7 +41,7 @@ const SPRINT_STEPS = [
   },
   {
     id: 3,
-    title: 'Explain It to Leo in 1 Sentence',
+    title: 'Explain It to Your Table in 1 Sentence',
     prompt: '“In parallel, each branch gets full bus voltage so bulb 2 never dims!”',
     actionLabel: 'Lock In Mastery',
   },
@@ -51,7 +51,7 @@ const DYSLEXIA_SCRIPT =
   'In a series cir-cuit, e-lec-tri-ci-ty walks down one sin-gle road, so ev-ery room must share the same volt-age and the lights grow dim. In a par-al-lel cir-cuit, each lu-nar room gets its own di-rect branch from the so-lar bus, so the hab-i-tat dome stays at full bright-ness!';
 
 export const LessonStudio: React.FC = () => {
-  const { activeLens, setActiveLens, setActiveScene, circuitState, updateCircuit } = useHearth();
+  const { activeLens, setActiveLens, setActiveScene, circuitState, updateCircuit, learnerProfile, logProgress } = useHearth();
 
   // ADHD Sprint state
   const [secondsLeft, setSecondsLeft] = useState(240);
@@ -87,6 +87,9 @@ export const LessonStudio: React.FC = () => {
       setConfettiKey((k) => k + 1);
       if (id === 2 && circuitState.mode !== 'parallel') {
         updateCircuit({ mode: 'parallel', batteryOn: true, resistorOhms: 2 }, false);
+      }
+      if (next.length === SPRINT_STEPS.length) {
+        logProgress('quest_complete', 'Finished the 4-minute circuit sprint');
       }
     } else {
       sfx.playClick();
@@ -384,7 +387,7 @@ export const LessonStudio: React.FC = () => {
               </div>
               {progressPct === 100 && (
                 <div className="mt-4 rounded-2xl bg-[#3E7C59] p-4 text-center text-sm font-bold text-white animate-toast-in">
-                  🎉 Quest Complete! +1 Focus Badge unlocked for Maya!
+                  🎉 Quest Complete! +1 Focus Badge unlocked for {learnerProfile.name}!
                 </div>
               )}
             </div>

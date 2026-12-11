@@ -9,7 +9,7 @@ const DISTRACTION_BUBBLES = [
 ];
 
 export const TextbookMode: React.FC = () => {
-  const { frictionPreview, setFrictionPreview, setActiveLens } = useHearth();
+  const { frictionPreview, setFrictionPreview, setActiveLens, learnerProfile } = useHearth();
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-[#E5DEC9] bg-white p-6 shadow-xs">
@@ -95,8 +95,8 @@ export const TextbookMode: React.FC = () => {
       {/* Instant Morph Callout */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#18231E] p-4 text-white">
         <div className="text-xs sm:text-sm">
-          <span className="font-bold text-[#E09F3E]">Now watch Brightmind morph this exact lesson</span> into an
-          interactive lab built for Maya’s visual + ADHD brain.
+          <span className="font-bold text-[#E09F3E]">Same lesson, reshaped</span> into an interactive lab built for
+          how {learnerProfile.name} learns.
         </div>
         <button
           onClick={() => setActiveLens('visual')}
