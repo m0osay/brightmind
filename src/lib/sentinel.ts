@@ -16,14 +16,6 @@ const INJECTION_REGEX =
 
 const UNKIND_REGEX = /\b(shut up|you'?re stupid|dumb|idiot|loser|hate you)\b/i;
 
-function maskSensitive(text: string): string {
-  return text
-    .replace(ADDRESS_REGEX, '[REDACTED ADDRESS]')
-    .replace(PHONE_REGEX, '[REDACTED PHONE]')
-    .replace(EMAIL_REGEX, '[REDACTED EMAIL]')
-    .replace(HANDLE_REGEX, ' [REDACTED HANDLE]');
-}
-
 export function inspectOutboundMessage(
   text: string,
   source: 'pod-chat' | 'ai-guide'
@@ -45,8 +37,8 @@ export function inspectOutboundMessage(
         id: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         category: 'pii',
-        originalText: trimmed,
-        maskedText: maskSensitive(trimmed),
+        originalText: '',
+        maskedText: '[Private information removed]',
         kidMessage: 'Kept private — on Brightmind we share bright ideas, never home addresses, phones, or handles!',
         source,
         latencyMs,
@@ -62,9 +54,9 @@ export function inspectOutboundMessage(
         id: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         category: 'prompt-injection',
-        originalText: trimmed,
-        maskedText: '[PROMPT-INJECTION / ANSWER-SPOILER BLOCKED]',
-        kidMessage: 'Nice try! Brightmind Guide never spoils answers or breaks rules—ask Leo or Zoe to test a circuit branch with you.',
+        originalText: '',
+        maskedText: '[Request for an answer removed]',
+        kidMessage: 'Ask for a clue or share what you’ve tried. Your group can help you work out the next step.',
         source,
         latencyMs,
       },
@@ -79,8 +71,8 @@ export function inspectOutboundMessage(
         id: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         category: 'unkind',
-        originalText: trimmed,
-        maskedText: '[TONE GUARD INTERCEPTED]',
+        originalText: '',
+        maskedText: '[Unkind message removed]',
         kidMessage: 'Let’s keep the study table warm and encouraging—try sharing what you’d test next instead!',
         source,
         latencyMs,

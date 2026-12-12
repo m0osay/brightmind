@@ -1,52 +1,19 @@
-# Brightmind: a living homeschool campus
+# Brightmind · interactive homeschool mockup
 
-Brightmind is a campus for homeschool kids. Lessons change shape to fit how each child's brain works, kids learn at small peer tables instead of alone, every message passes a safety firewall, and parents get an AI co-pilot that plans the week.
+**▶ [Watch the 2½-minute demo video](https://drive.google.com/file/d/1qHTjUIU_axd5cK1AI_mEGcb_IHPmC-2N/view?usp=sharing)**: the home page, an adaptive lesson, a study table with classmates, the safety check, and the parent dashboard.
 
-Built with **Claude Code**. React 19, TypeScript, Vite and Tailwind CSS.
+This is a fictional, browser-only pitch demo. No sign-in, database, remote AI, real messages, or real bookings are used. The older live modules and migrations are outside the demo entry point. Keep future changes mock-only.
 
-![The Living Village](screenshots/1-village.png)
+Run `npm ci` and `npm run dev` for the preview. Open `/?demo` for the tour or `/?demo&parent` for the parent dashboard. The homepage and sample signup are available at `/` and `/?signup`. Use `npm run build` to generate the static files, then `node scripts/offline.mjs` for a portable copy in `artifact-dist/Brightmind.html`. Open that file in a browser. Offline typography uses system fallbacks and speech depends on installed voices.
 
-## The five-step demo
+## Rehearsal
 
-Press keys **1–5**, or use the dark bar at the bottom of the screen.
+Use **Next** or **1–5** outside text fields. The chevron hides the guide. Reset starts a fresh session. Progress, messages and notes last until reload or leaving the demo.
 
-| Key | Stop | What it shows |
-|---|---|---|
-| 1 | Living Village | An illustrated campus where each building is a subject, with live peer activity |
-| 2 | Brain-Lens Morph | A dense textbook page morphs into a playable circuit lab, a 4-minute ADHD sprint, or a dyslexia-friendly read-aloud view |
-| 3 | Co-Op Peer Table | Maya, Leo and Zoe solve a shared circuit board; the AI guide stays the smallest voice (78% peer talk, 22% AI) and won't hand over answers |
-| 4 | Safety Firewall Test | Home addresses, phone numbers, social handles and "just give me the answer" prompts are blocked before they're sent and logged for parents |
-| 5 | Parent Autopilot | Four agents plan the whole week, mapped to Maryland standards, with off-screen activities, peer pods and local co-op meetups |
+1. Begin at the illustrated campus. Select a weekday to change the featured activity. Use Monday for the circuit walkthrough.
+2. Choose Next. Switch from Textbook to Visual Lab. Select Parallel Branches and enable Battery with Solar on and resistance at 2 Ω.
+3. Bring the circuit to the study table. Try a sample reply, send it, and ask for a hint.
+4. Check a sample address, then a helpful idea. Open the parent log to see which example was blocked.
+5. Open Parent. Inspect progress, enable reading support, review changes and update the week. Join a meetup. Open the portfolio, then Finish for a recap.
 
-| | |
-|---|---|
-| ![Textbook friction preview](screenshots/2-textbook-friction.png) | ![Visual circuit lab](screenshots/3-visual-lab.png) |
-| ![Peer table and safety firewall](screenshots/4-peer-table-safety.png) | ![Parent autopilot](screenshots/5-parent-autopilot.png) |
-
-## Run it
-
-```bash
-npm install
-cp .env.example .env.local   # fill in your Supabase URL and publishable key
-npm run dev
-```
-
-Then open http://localhost:5173. Add `?demo` to the URL for the guided presentation demo (keys 1–5), which needs no account.
-
-## How the live app works
-
-- **Accounts:** parents sign up with email and password and add their children. Kids never get their own login; a parent hands the device over with "Hand over", and an optional 4-digit parent PIN is needed to get back to the parent view.
-- **Study tables:** each campus building is a shared group table. Messages, the shared circuit board, who's online and live cursors all sync through Supabase Realtime. There are no private messages.
-- **Safety check:** every message goes through `send_table_message()` in Postgres, which blocks addresses, phone numbers, emails, usernames, answer-seeking prompts and unkind words *before* anything is stored. Blocked messages are logged (masked) for that child's parent only. Clients cannot insert messages directly.
-- **Parent dashboard:** learning profile, peers-vs-AI balance and milestones from real activity, a weekly plan saved per child, and RSVPs to local co-ops.
-- **AI guide and week planner:** currently rule-based (hints never give the answer). They are written so a Claude-backed Supabase Edge Function can replace them.
-
-### Backend
-
-The full schema, row-level security rules and server functions are in [`supabase/migrations/`](supabase/migrations). To set up a new project, run that SQL in the Supabase SQL editor (or `supabase db push`).
-
-### Deploying (Vercel)
-
-Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Vercel project's environment variables, then redeploy. Without them, the deployed site falls back to the guided demo.
-
-A presentation script for walking an audience through the demo is in [PRESENTATION_SCRIPT.md](PRESENTATION_SCRIPT.md).
+For a longer walkthrough try Tuesday’s 60 cm Moon model, Wednesday’s evaporation → condensation → rainfall sequence, Thursday’s measured water yield, and Friday’s two-part journal. Every activity contributes to the same portfolio.

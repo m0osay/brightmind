@@ -1,14 +1,14 @@
 import React from 'react';
 import { ShieldCheck, X, ArrowUpRight } from 'lucide-react';
-import { useHearth } from '../store/hearthStore';
+import { useHearth } from '../store/demoSession';
 
 export const SafetyToast: React.FC = () => {
-  const { latestToast, dismissToast, setSafetyDrawerOpen, role } = useHearth();
+  const { latestToast, dismissToast, setSafetyDrawerOpen, role, activeDirectorStep } = useHearth();
 
-  if (!latestToast) return null;
+  if (!latestToast || activeDirectorStep === 4) return null;
 
   return (
-    <div className="fixed right-4 top-18 z-50 w-[min(92vw,410px)] animate-toast-in">
+    <div role="alert" className="fixed right-4 top-18 z-50 w-[min(92vw,410px)] animate-toast-in">
       <div className="rounded-2xl border-2 border-[#3E7C59]/40 bg-white p-4 shadow-xl shadow-[#18231E]/12">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3E7C59]/12 text-[#3E7C59]">

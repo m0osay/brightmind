@@ -32,6 +32,18 @@ import {
   INITIAL_WEEK_PLAN,
 } from './hearthData';
 
+const tableHints = {
+  workshop: 'Trace the path from the power source to each bulb. Where does the voltage split?',
+  greenhouse: 'Look for condensation on the glass. Where did that water come from?',
+  observatory: 'How many Earth diameters fit between Earth and the Moon? Keep that ratio in your model.',
+  campfire: 'Which sentence supports your claim? Look for a detail that could challenge it.',
+};
+const peerIdeas = {
+  greenhouse: 'I noticed droplets on the lid. Can we track where they go tomorrow?',
+  observatory: 'Let’s mark the distance with tape and check our scale together.',
+  campfire: 'I found a line that might change our interpretation. Which passage did you choose?',
+};
+
 export interface LiveSession {
   userId: string;
   email: string;
@@ -213,7 +225,12 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
   const [ambientAudioOn, setAmbientAudioOn] = useState<boolean>(false);
   const [rsvpEvents, setRsvpEvents] = useState<string[]>(live ? [] : ['coop-circuits']);
   const [coopEvents, setCoopEvents] = useState<CoopEvent[]>(INITIAL_COOP_EVENTS);
-  const [podMessages, setPodMessages] = useState<PodMessage[]>(live ? [] : INITIAL_POD_MESSAGES);
+  const [podMessages, setPodMessages] = useState<PodMessage[]>(live ? [] : [
+    ...INITIAL_POD_MESSAGES,
+    ...Object.entries(peerIdeas).map(([tableId, text]) => ({
+      id: tableId, tableId: tableId as BuildingId, sender: 'Zoe', text, timestamp: '10:32 AM',
+    })),
+  ]);
   const [activeDirectorStep, setActiveDirectorStep] = useState<number>(1);
   const [onlinePeers, setOnlinePeers] = useState<PresencePeer[]>([]);
   const [remoteCursors, setRemoteCursors] = useState<RemoteCursor[]>([]);
@@ -679,8 +696,8 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
       if (
         !prev.peerTeachAwarded &&
         next.mode === 'parallel' &&
-        next.habitatOn &&
-        metrics.habitatPowerPct >= 80 &&
+        next.habitatOn && next.roverOn && metrics.roverPowerPct === 100 &&
+        metrics.habitatPowerPct === 100 &&
         !metrics.overloaded
       ) {
         next.peerTeachAwarded = true;
@@ -795,7 +812,7 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
       sfx.playClick();
       setPodMessages((prev) => [
         ...prev,
-        { id: `m-user-${Date.now()}`, sender: 'Maya', roleBadge: 'Lead Builder', text: trimmed, timestamp: timeLabel(), isMine: true },
+        { tableId: activeTableId, id: `m-user-${Date.now()}`, sender: 'Maya', roleBadge: 'Lead Builder', text: trimmed, timestamp: timeLabel(), isMine: true },
       ]);
       setDemoPeerTalkRatio((r) => Math.min(92, r + 2));
 
@@ -803,10 +820,10 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
         setPodMessages((prev) => [
           ...prev,
           {
-            id: `m-peer-${Date.now()}`,
+            tableId: activeTableId, id: `m-peer-${Date.now()}`,
             sender: prev.length % 2 === 0 ? 'Leo' : 'Zoe',
             roleBadge: prev.length % 2 === 0 ? 'Hypothesis Narrator' : 'Circuit Inspector',
-            text: trimmed.toLowerCase().includes('parallel')
+            text: activeTableId !== 'workshop' ? tableHints[activeTableId] : trimmed.toLowerCase().includes('parallel')
               ? 'Yes! Parallel gives each lunar module its own direct path to the power bus.'
               : 'Love that idea Maya—let’s test it right on the shared board and check the watt meter!',
             timestamp: timeLabel(),
@@ -840,10 +857,10 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
     setPodMessages((prev) => [
       ...prev,
       {
-        id: `m-nudge-${Date.now()}`,
+        tableId: activeTableId, id: `m-nudge-${Date.now()}`,
         sender: 'Brightmind Guide',
         roleBadge: 'Hints only',
-        text: 'I won’t spoil the answer! Leo’s Habitat dropped to 40% power in Series—Maya, flip the circuit to Parallel + turn on Battery Bank and show Leo why it brightens!',
+        text: tableHints[activeTableId],
         timestamp: timeLabel(),
         isAi: true,
         highlight: true,
@@ -876,11 +893,13 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
       await supabase.from('week_plans').insert({ learner_id: activeLearnerRef.current.id, days });
       return;
     }
-    const adaptedPlan = GENERATED_FULL_WEEK.map((row, idx) => {
-      if (idx === 0 && traits.dyslexia) return { ...row, mode: 'Visual Lab + Dyslexia Voice' };
-      if (idx === 1 && traits.adhd) return { ...row, mode: 'Visual Slider Lab + 4-Min Sprint' };
-      return row;
-    });
+    const planned = planWeek(traits);
+    const adaptedPlan = GENERATED_FULL_WEEK.map((row, idx) => ({
+      ...row,
+      mode: planned[idx].mode,
+      durationMins: planned[idx].durationMins,
+      offscreenActivity: planned[idx].offscreenActivity,
+    }));
     setGeneratedWeek(adaptedPlan);
     setWeekGeneratedFlag(true);
   }, [live]);
@@ -899,6 +918,8 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
   const triggerDirectorStep = useCallback(
     (step: 1 | 2 | 3 | 4 | 5) => {
       setActiveDirectorStep(step);
+      setLatestToast(null);
+      if (step === 3 || step === 4) setActiveTableId('workshop');
       if (step === 1) {
         setRoleState('student');
         setActiveSceneState('village');
@@ -938,12 +959,20 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'Escape') {
+        setSafetyDrawerOpen(false);
+        setPortfolioModalOpen(false);
+        setQrModalOpen(false);
+        setLatestToast(null);
+        return;
+      }
+      if (safetyDrawerOpen || qrModalOpen || portfolioModalOpen || e.repeat) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (['1', '2', '3', '4', '5'].includes(e.key)) triggerDirectorStep(Number(e.key) as 1 | 2 | 3 | 4 | 5);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [live, triggerDirectorStep]);
+  }, [live, triggerDirectorStep, safetyDrawerOpen, qrModalOpen, portfolioModalOpen]);
 
   const value: HearthContextValue = {
     mode,
@@ -965,7 +994,7 @@ export const HearthProvider: React.FC<{ children: React.ReactNode; live?: LiveSe
     ambientAudioOn,
     rsvpEvents,
     coopEvents,
-    podMessages,
+    podMessages: live ? podMessages : podMessages.filter(m => (m.tableId ?? 'workshop') === activeTableId),
     activeDirectorStep,
     live,
     activeLearner,

@@ -19,7 +19,7 @@ const UNITS: UnitTemplate[] = [
     table: 'The Workshop',
     time: '10:30 AM',
     offscreen: {
-      kinesthetic: 'Foil and coin-cell LED branch test at the kitchen table (15m)',
+      kinesthetic: 'Sketch two paths for electricity using colored pencils (15m)',
       default: 'Find three parallel circuits around the house and sketch one (15m)',
     },
     standardCode: 'NGSS MS-PS2-3',
@@ -58,7 +58,7 @@ const UNITS: UnitTemplate[] = [
     table: 'The Campfire Lounge',
     time: '2:00 PM',
     offscreen: {
-      kinesthetic: 'Act out one scene and storyboard it on index cards (15m)',
+      kinesthetic: 'Make a claim card and a matching evidence card (15m)',
       default: 'Three-panel storyboard on index cards (15m)',
     },
     standardCode: 'CCSS RI.7.8',

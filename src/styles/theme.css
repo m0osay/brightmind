@@ -146,3 +146,10 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #B8AE9D;
 }
+
+button:not(:disabled), select { cursor: pointer; }
+:focus-visible { outline: 3px solid #b66728; outline-offset: 3px; }
+html { scroll-padding-block: 5rem 8rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

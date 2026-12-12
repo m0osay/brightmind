@@ -1,223 +1,55 @@
-import React, { useState } from 'react';
-import { Brain, FileText, Users, CheckCircle2, Lock, Plus, ArrowRight } from 'lucide-react';
-import { useHearth } from '../store/hearthStore';
-import type { LearnerTraits } from '../types/hearth';
-import { AgentOrchestrator } from './parent/AgentOrchestrator';
-import { LocalCoopMap } from './parent/LocalCoopMap';
-import { AddLearnerForm } from '../live/AddLearnerForm';
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, FileText, MapPin, ShieldCheck, Users } from 'lucide-react';
+import {useHearth} from '../store/demoSession';
+import {evidence,titles,week} from '../store/missions';
+import {Art,Avatar} from './Shared';
+import {AgentOrchestrator} from './parent/AgentOrchestrator';
+import {LocalCoopMap} from './parent/LocalCoopMap';
 
-const TRAIT_OPTIONS: Array<{ key: keyof LearnerTraits; label: string; desc: string }> = [
-  { key: 'adhd', label: 'Focus sprints', desc: '4-minute quests with movement breaks' },
-  { key: 'visual', label: 'Visual first', desc: 'Interactive labs before text' },
-  { key: 'dyslexia', label: 'Dyslexia-friendly', desc: 'Wider spacing and read-aloud' },
-  { key: 'kinesthetic', label: 'Hands-on', desc: 'Off-screen kitchen-table tasks' },
-];
-
-const Card: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
-  <section className={`rounded-3xl border border-[#E5DEC9] bg-white p-5 shadow-xs ${className}`}>{children}</section>
-);
-
-const FamilyCard: React.FC = () => {
-  const { live, activeLearner, enterKidMode, hasKidPin, setKidPin } = useHearth();
-  const [adding, setAdding] = useState(false);
-  const [pin, setPin] = useState('');
-  const [pinMsg, setPinMsg] = useState<string | null>(null);
-  if (!live) return null;
-
-  const savePin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await setKidPin(pin);
-      setPin('');
-      setPinMsg('PIN saved. Kids now need it to leave their campus.');
-    } catch {
-      setPinMsg('Could not save the PIN. Use 4 digits.');
-    }
-  };
-
-  return (
-    <Card>
-      <h2 className="font-editorial text-lg font-bold text-[#18231E]">Family</h2>
-      <div className="mt-3 space-y-2">
-        {live.learners.map((l) => (
-          <div key={l.id} className="flex items-center justify-between gap-2 rounded-2xl border border-[#E5DEC9] p-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: l.avatar_color }}>
-                {l.name[0]}
-              </span>
-              <div className="leading-tight">
-                <div className="text-sm font-bold text-[#18231E]">
-                  {l.name}
-                  {l.id === activeLearner?.id && <span className="ml-1.5 text-[10px] font-semibold text-[#5A6660]">viewing</span>}
-                </div>
-                <div className="text-xs text-[#5A6660]">{l.grade}</div>
-              </div>
-            </div>
-            <button
-              onClick={() => enterKidMode(l.id)}
-              className="flex items-center gap-1 rounded-full bg-[#18231E] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2A3B34]"
-            >
-              Hand over
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        ))}
+const preferences=[
+  ['visual','Visual learning','Start with the interactive circuit lab.'],
+  ['adhd','Focus sprints','Break lessons into four-minute activities.'],
+  ['dyslexia','Reading support','Open the circuit reader first and space out lesson text.'],
+  ['kinesthetic','Hands-on projects','Include activities away from the screen.'],
+] as const;
+export function ParentDashboard(){
+  const {parentTab:tab,setParentTab,completed,openLesson,setModal,learnerProfile,toggleTrait,peerTalkRatio,peerMessages,aiHints,bookings,safetyEvents,sprint,dirty,weekGeneratedFlag}=useHearth();
+  const remaining=week.find(id=>!completed.includes(id));
+  return <div className="wrap">
+    <div className="page-heading"><div><p className="overline">Parent view · Grade 7</p><h1>Maya’s week</h1></div>
+      <div className="flex flex-wrap gap-2"><button className="secondary" onClick={()=>setModal('safety')}><ShieldCheck size={17}/>Safety log ({safetyEvents.length})</button>
+      <button className="primary" onClick={()=>setModal('portfolio')}><FileText size={17}/>View portfolio</button></div></div>
+    <nav aria-label="Parent sections" className="tabs">{['Overview','Weekly plan','Meetups'].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>setParentTab(t)}>{t}{t==='Weekly plan' && dirty?' •':''}</button>)}</nav>
+    {tab==='Overview' && <>
+      <div className="parent-grid">
+        <section className="panel">
+          <div className="line"><h2>Learning progress</h2><Avatar name="Maya" size={44}/></div>
+          <p className="mt-4"><strong>{completed.length} of 5</strong> activities complete</p>
+          <div className="track my-4">{week.map(id=><i key={id} data-done={completed.includes(id)}/>)}</div>
+          {completed.map(id=><div key={id} className="mb-3 flex items-center gap-2 text-sm"><CheckCircle2 className="shrink-0 text-[#326447]" size={17}/>{evidence[id]}</div>)}
+          {sprint.length>0&&<p className="mb-3 text-sm">Focus sprint · {sprint.length} of 3 steps checked</p>}
+          {remaining?<button className="text-link" onClick={()=>openLesson(remaining)}>Up next · {titles[remaining]} <ArrowRight size={16}/></button>:<button className="text-link" onClick={()=>setModal('portfolio')}>Review the finished week <ArrowRight size={16}/></button>}
+        </section>
+        <section className="panel"><div className="line"><h2>Study table activity</h2><Users size={22}/></div>
+          <p className="my-4"><strong className="font-editorial text-4xl text-[#285e44]">{peerTalkRatio}%</strong> of messages are from learners</p>
+          <div className="mb-3 h-2 overflow-hidden rounded-lg bg-[#efb35a]"><div className="h-full bg-[#396e50]" style={{width:peerTalkRatio+'%'}}/></div>
+          <div className="line text-sm"><span>{peerMessages} learner messages</span><span>{aiHints} guide hints</span></div>
+        </section>
       </div>
-
-      {adding ? (
-        <AddLearnerForm
-          parentId={live.userId}
-          onAdded={async () => {
-            await live.reloadLearners();
-            setAdding(false);
-          }}
-        />
-      ) : (
-        <button onClick={() => setAdding(true)} className="mt-3 flex items-center gap-1 text-xs font-bold text-[#D96B43]">
-          <Plus className="h-3.5 w-3.5" />
-          Add a learner
-        </button>
-      )}
-
-      <form onSubmit={savePin} className="mt-4 border-t border-[#E5DEC9] pt-4">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
-          <Lock className="h-3.5 w-3.5" />
-          Parent PIN {hasKidPin ? '(set)' : '(not set)'}
-        </div>
-        <p className="mt-0.5 text-xs text-[#5A6660]">Needed to get back to this view after handing the device to a child.</p>
-        <div className="mt-2 flex gap-2">
-          <input
-            inputMode="numeric"
-            maxLength={4}
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-            placeholder="4 digits"
-            className="w-28 rounded-xl border border-[#E5DEC9] bg-[#FAF7F2] px-3 py-2 font-mono text-sm tracking-widest focus:border-[#D96B43] focus:outline-none"
-            aria-label="New parent PIN"
-          />
-          <button disabled={pin.length !== 4} className="rounded-xl border border-[#18231E]/15 px-3 py-2 text-xs font-bold text-[#18231E] disabled:opacity-50">
-            {hasKidPin ? 'Change' : 'Set PIN'}
-          </button>
-        </div>
-        {pinMsg && <p className="mt-1.5 text-xs text-[#2B5D41]">{pinMsg}</p>}
-      </form>
-    </Card>
-  );
-};
-
-export const ParentDashboard: React.FC = () => {
-  const { mode, learnerProfile, toggleTrait, setPortfolioModalOpen, progress } = useHearth();
-  const isLive = mode === 'live';
-
-  const peer = isLive ? progress.peerMessages : 26;
-  const hints = isLive ? progress.aiHints : 6;
-  const total = peer + hints;
-  const peerPct = total ? Math.round((peer / total) * 100) : 0;
-  const milestones = isLive
-    ? progress.milestones
-    : [
-        { id: 'd1', text: 'Mastered series vs. parallel voltage drops (NGSS MS-PS2-3)', when: 'Mon' },
-        { id: 'd2', text: 'Taught a peer on the shared circuit board', when: 'Mon' },
-      ];
-
-  return (
-    <div className="mx-auto max-w-[1440px] space-y-5 px-4 pb-24 pt-5 sm:px-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-xs font-semibold text-[#5A6660]">
-            {learnerProfile.grade} · {learnerProfile.stateStandard}
-          </p>
-          <h1 className="font-editorial text-3xl font-bold text-[#18231E]">{learnerProfile.name}’s week</h1>
-        </div>
-        <button
-          onClick={() => setPortfolioModalOpen(true)}
-          className="flex items-center gap-2 self-start rounded-2xl border border-[#18231E]/15 bg-white px-4 py-2.5 text-xs font-bold text-[#18231E] hover:bg-[#F1ECE3] sm:self-auto"
-        >
-          <FileText className="h-4 w-4" />
-          Portfolio summary
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <Card className={isLive ? 'lg:col-span-5' : 'lg:col-span-7'}>
-          <div className="flex items-center gap-2">
-            <Brain className="h-5 w-5 text-[#4F5BD5]" />
-            <h2 className="font-editorial text-lg font-bold text-[#18231E]">How {learnerProfile.name} learns</h2>
-          </div>
-          <p className="mt-0.5 text-xs text-[#5A6660]">Lessons and weekly plans adapt to these settings.</p>
-          <div className="mt-3 space-y-2">
-            {TRAIT_OPTIONS.map((t) => {
-              const active = learnerProfile.traits[t.key];
-              return (
-                <button
-                  key={t.key}
-                  role="switch"
-                  aria-checked={active}
-                  onClick={() => toggleTrait(t.key)}
-                  className="flex w-full items-center justify-between rounded-2xl border border-[#E5DEC9] p-3 text-left transition hover:bg-[#FAF7F2]"
-                >
-                  <div>
-                    <div className="text-sm font-bold text-[#18231E]">{t.label}</div>
-                    <div className="text-xs text-[#5A6660]">{t.desc}</div>
-                  </div>
-                  <span className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition ${active ? 'justify-end bg-[#D96B43]' : 'justify-start bg-[#D6CEC0]'}`}>
-                    <span className="h-5 w-5 rounded-full bg-white shadow-xs" />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card className={isLive ? 'lg:col-span-4' : 'lg:col-span-5'}>
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-[#3E7C59]" />
-            <h2 className="font-editorial text-lg font-bold text-[#18231E]">Peers vs. AI this week</h2>
-          </div>
-          {total === 0 ? (
-            <p className="mt-3 text-sm text-[#5A6660]">No study-table activity yet this week.</p>
-          ) : (
-            <>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="font-editorial text-4xl font-bold text-[#3E7C59]">{peerPct}%</span>
-                <span className="text-xs text-[#5A6660]">of table activity was with peers</span>
-              </div>
-              <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-[#F1ECE3]">
-                <div className="bg-[#3E7C59]" style={{ width: `${peerPct}%` }} />
-                <div className="bg-[#E09F3E]" style={{ width: `${100 - peerPct}%` }} />
-              </div>
-              <div className="mt-1.5 flex justify-between text-xs text-[#5A6660]">
-                <span>{peer} messages to peers</span>
-                <span>{hints} guide hints</span>
-              </div>
-            </>
-          )}
-          <h3 className="mt-5 text-xs font-bold uppercase tracking-wider text-[#5A6660]">Milestones</h3>
-          {milestones.length === 0 ? (
-            <p className="mt-1.5 text-xs text-[#5A6660]">Milestones appear here as {learnerProfile.name} completes quests and helps peers.</p>
-          ) : (
-            <ul className="mt-1.5 space-y-1.5">
-              {milestones.map((m) => (
-                <li key={m.id} className="flex items-start gap-2 text-xs text-[#18231E]">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3E7C59]" />
-                  <span>
-                    {m.text} <span className="text-[#5A6660]">· {m.when}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        {isLive && (
-          <div className="lg:col-span-3">
-            <FamilyCard />
-          </div>
-        )}
-      </div>
-
-      <AgentOrchestrator />
-      <LocalCoopMap />
-    </div>
-  );
-};
+      <div className="parent-grid mt-5"><section className="panel">
+        <div className="line"><h2>How Maya learns</h2><BookOpen size={20}/></div>
+        <p className="mt-2 text-sm text-[#53665c]">Try a preference now, then update the weekly plan.</p>
+        {preferences.map(([key,title,detail])=><button role="switch" key={key} aria-checked={learnerProfile.traits[key]} onClick={()=>toggleTrait(key)} className="pref">
+          <span><strong>{title}</strong><small>{detail}</small></span><span className="switch"><i/></span>
+        </button>)}
+        <button className="primary mt-4" onClick={()=>setParentTab('Weekly plan')}><CalendarDays size={17}/>{dirty?'Review changes':weekGeneratedFlag?'Review weekly plan':'Plan this week'}</button>
+      </section>
+      <div className="grid content-start gap-5"><section className="panel"><div className="line"><h2>Family outings</h2><MapPin size={20}/></div>
+        {bookings.length?bookings.map(e=><p className="my-4 text-sm" key={e.id}><strong>{e.title}</strong><br/>{e.dateLabel} · {e.city}</p>):<p className="my-4">No outings selected yet.</p>}
+        <button className="text-link" onClick={()=>setParentTab('Meetups')}>Manage meetups <ArrowRight size={16}/></button></section>
+        <section className="panel"><h2>Portfolio preview</h2><div className="my-4 flex gap-2">{week.map(id=><Art key={id} id={id} className={'min-w-0 flex-1 rounded-lg '+(completed.includes(id)?'':'opacity-40')}/>)}</div>
+          <button className="text-link" onClick={()=>setModal('portfolio')}>See Maya’s work <ArrowRight size={16}/></button></section></div>
+      </div></>}
+    {tab==='Weekly plan'&&<AgentOrchestrator/>}
+    {tab==='Meetups'&&<LocalCoopMap/>}
+  </div>
+}

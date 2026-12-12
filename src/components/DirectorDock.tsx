@@ -1,51 +1,20 @@
-import React from 'react';
-import { Compass, Sparkles, Users, ShieldAlert, Sliders } from 'lucide-react';
-import { useHearth } from '../store/hearthStore';
+import {ArrowRight, ChevronLeft, ChevronDown, ChevronUp, RotateCcw} from 'lucide-react';
+import {useHearth} from '../store/demoSession';
+import {rooms} from '../store/missions';
 
-const STEPS = [
-  { num: 1 as const, label: 'Living Village', icon: Compass },
-  { num: 2 as const, label: 'Brain-Lens Morph', icon: Sparkles },
-  { num: 3 as const, label: 'Co-Op Peer Table', icon: Users },
-  { num: 4 as const, label: 'Safety Firewall Test', icon: ShieldAlert },
-  { num: 5 as const, label: 'Parent Autopilot', icon: Sliders },
-];
-
-export const DirectorDock: React.FC = () => {
-  const { activeDirectorStep, triggerDirectorStep } = useHearth();
-
-  return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 no-print">
-      <div className="pointer-events-auto flex items-center gap-1 overflow-x-auto rounded-2xl border border-[#18231E]/15 bg-[#18231E]/95 p-1.5 text-[#FAF7F2] shadow-2xl shadow-[#18231E]/25 backdrop-blur-md max-w-full">
-        <span className="hidden xl:inline-flex items-center px-2.5 text-[10px] font-bold uppercase tracking-widest text-[#E09F3E]">
-          Stage Demo
-        </span>
-        {STEPS.map((step) => {
-          const Icon = step.icon;
-          const active = activeDirectorStep === step.num;
-          return (
-            <button
-              key={step.num}
-              onClick={() => triggerDirectorStep(step.num)}
-              className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition active:scale-[0.97] ${
-                active
-                  ? 'bg-[#D96B43] text-white shadow-sm'
-                  : 'text-[#FAF7F2]/80 hover:bg-white/10 hover:text-white'
-              }`}
-              title={`Press key ${step.num} for ${step.label}`}
-            >
-              <span
-                className={`flex h-4 w-4 items-center justify-center rounded-md text-[10px] font-bold ${
-                  active ? 'bg-white/20 text-white' : 'bg-white/10 text-[#E09F3E]'
-                }`}
-              >
-                {step.num}
-              </span>
-              <Icon className="h-3.5 w-3.5 hidden sm:inline" />
-              <span>{step.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-};
+export function DirectorDock(){
+  const {step,setModal,triggerDirectorStep:go,collapsed,setCollapsed,mission,activeLens,activeTableId,completed}=useHearth();
+  const hints=['Choose a landmark or follow Maya’s day.',mission==='journal'?'Record an observation and a question for the portfolio.':mission==='workshop'&&activeLens==='textbook'?'Switch to the visual lab to see the same idea in action.':completed.includes(mission)?'Your work is in the portfolio. Share it with the group.':'Try the activity, then bring your ideas to the table.',
+    'Ask for a hint or share a discovery in the '+rooms[activeTableId]+'.','Check a sample message and open the parent log.','Review Maya’s work and customize her week.'];
+  const ids=[1,2,3,4,5] as const;
+  if(collapsed)return <button className="show-tour no-print" onClick={()=>setCollapsed(false)}>Show tour <ChevronUp size={16}/></button>;
+  return <nav className="tour no-print" aria-label="Guided demo">
+    <button title="Hide tour" aria-label="Hide tour" onClick={()=>setCollapsed(true)}><ChevronDown size={18}/></button>
+    <span className="font-bold text-[#ffcc8c]">Tour {step}/5</span>
+    <div className="dots">{ids.map(id=><button key={id} aria-label={'Go to step '+id} title={['Campus','Lessons','Study tables','Safety','Parent'][id-1]} aria-current={step===id?'step':undefined} onClick={()=>go(id)}/>)}</div>
+    <span aria-live="polite" className="hidden min-[900px]:block">{hints[step-1]}</span>
+    <a className="ml-auto" href="?demo" title="Reset demo"><RotateCcw size={15}/>Reset</a>
+    <button disabled={step===1} aria-label="Previous step" onClick={()=>go(ids[step-2])}><ChevronLeft size={19}/></button>
+    {step===5?<button className="advance" onClick={()=>setModal('recap')}>Finish</button>:<button className="advance" onClick={()=>go(ids[step])}>Next <ArrowRight size={16}/></button>}
+  </nav>
+}

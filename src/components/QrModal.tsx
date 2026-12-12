@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import QRCode from 'qrcode';
 import { X, Smartphone, Copy, Check } from 'lucide-react';
-import { useHearth } from '../store/hearthStore';
+import { useHearth } from '../store/demoSession';
 
 function buildScannableQrMatrix(text: string): { size: number; modules: boolean[][] } {
   const qr = QRCode.create(text, { errorCorrectionLevel: 'M' });
@@ -21,16 +21,17 @@ export const QrModal: React.FC = () => {
   const { qrModalOpen, setQrModalOpen } = useHearth();
   const [copied, setCopied] = useState(false);
 
-  const url = typeof window !== 'undefined' ? window.location.href : 'https://brightmind-demo.vercel.app';
+  const url = new URL('?demo', window.location.href).href;
   const qrData = useMemo(() => buildScannableQrMatrix(url), [url]);
 
   if (!qrModalOpen) return null;
 
-  const quietZone = 2;
+  const quietZone = 4;
   const viewSize = qrData.size + quietZone * 2;
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(url).catch(() => {});
+  const handleCopy = async () => {
+    try { await navigator.clipboard.writeText(url); }
+    catch { window.prompt('Copy this demo link', url); return; }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   };
@@ -51,7 +52,7 @@ export const QrModal: React.FC = () => {
             </span>
             <div>
               <h3 className="font-editorial text-lg font-bold text-[#18231E]">Try Brightmind on Phone</h3>
-              <p className="text-xs text-[#5A6660]">Scannable offline QR · zero install</p>
+              <p className="text-xs text-[#5A6660]">Scan to open the guided demo</p>
             </div>
           </div>
           <button
@@ -97,7 +98,7 @@ export const QrModal: React.FC = () => {
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#18231E] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#24342D] active:scale-[0.98]"
         >
           {copied ? <Check className="h-4 w-4 text-[#3E7C59]" /> : <Copy className="h-4 w-4" />}
-          {copied ? 'Link Copied!' : 'Copy Live Demo URL'}
+          {copied ? 'Link Copied!' : 'Copy demo link'}
         </button>
       </div>
     </div>

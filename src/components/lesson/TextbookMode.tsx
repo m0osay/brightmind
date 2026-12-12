@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye, Sparkles, AlertCircle } from 'lucide-react';
-import { useHearth } from '../../store/hearthStore';
+import { useHearth } from '../../store/demoSession';
 
 const DISTRACTION_BUBBLES = [
   { text: 'Did I feed the dog?', top: '14%', left: '62%' },
@@ -18,9 +18,9 @@ export const TextbookMode: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <Eye className="h-5 w-5 text-[#B47415]" />
           <div>
-            <div className="text-xs font-bold text-[#18231E]">Parent Empathy Mode · Standard Grade 7 Textbook</div>
+            <div className="text-xs font-bold text-[#18231E]">Grade 7 physics · Reading view</div>
             <div className="text-[11px] text-[#5A6660]">
-              Toggle friction preview to feel how dense walls of text overwhelm an ADHD / visual brain.
+              Compare a dense textbook page with an interactive version of the same lesson.
             </div>
           </div>
         </div>
@@ -99,7 +99,7 @@ export const TextbookMode: React.FC = () => {
           how {learnerProfile.name} learns.
         </div>
         <button
-          onClick={() => setActiveLens('visual')}
+          onClick={() => {setActiveLens('visual');document.getElementById('activity-scroll')?.scrollTo(0,0)}}
           className="flex items-center gap-1.5 rounded-xl bg-[#D96B43] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#C65B34] active:scale-[0.97]"
         >
           <Sparkles className="h-3.5 w-3.5" />

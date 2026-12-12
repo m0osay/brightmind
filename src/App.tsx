@@ -1,5 +1,6 @@
-import React from 'react';
-import { HearthProvider, useHearth, type LiveSession } from './store/hearthStore';
+import { useLayoutEffect } from 'react';
+import { DemoProvider } from './store/DemoProvider';
+import { useHearth } from './store/demoSession';
 import { TopBar } from './components/TopBar';
 import { DirectorDock } from './components/DirectorDock';
 import { VillageView } from './components/VillageView';
@@ -10,52 +11,36 @@ import { SafetyDrawer } from './components/SafetyDrawer';
 import { SafetyToast } from './components/SafetyToast';
 import { QrModal } from './components/QrModal';
 import { PortfolioModal } from './components/parent/PortfolioModal';
-import { LiveApp } from './live/LiveApp';
-import { PinDialog } from './live/PinDialog';
-import { isDemoRequested, supabase } from './lib/supabase';
+import { HomePage } from './live/HomePage';
+import { AuthScreen } from './live/AuthScreen';
+import { SafetyDemo } from './components/SafetyDemo';
+import {TourSummary} from './components/TourSummary';
+import './styles/demo.css';
 
-const HearthShell: React.FC = () => {
-  const { activeScene, portfolioModalOpen, mode } = useHearth();
-
-  return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#18231E]">
-      <TopBar />
-
-      <main className={portfolioModalOpen ? 'no-print' : undefined}>
-        {activeScene === 'village' && <VillageView />}
-        {activeScene === 'lesson' && <LessonStudio />}
-        {activeScene === 'pod' && <StudyPod />}
-        {activeScene === 'parent' && <ParentDashboard />}
-      </main>
-
-      {mode === 'demo' && <DirectorDock />}
-      {mode === 'demo' && <QrModal />}
-      {mode === 'live' && <PinDialog />}
-      <SafetyToast />
-      <SafetyDrawer />
-      <PortfolioModal />
-    </div>
-  );
-};
-
-const LiveShell: React.FC<{ live: LiveSession }> = ({ live }) => (
-  // Remount the store when the signed-in user changes
-  <HearthProvider key={live.userId} live={live}>
-    <HearthShell />
-  </HearthProvider>
-);
-
-export function App() {
-  // The guided presentation demo runs with ?demo, or when no Supabase project is configured
-  if (!supabase || isDemoRequested()) {
-    return (
-      <HearthProvider>
-        <HearthShell />
-      </HearthProvider>
-    );
-  }
-
-  return <LiveApp>{(live) => <LiveShell live={live} />}</LiveApp>;
+function Demo(){
+  const {step,mission,modal,collapsed}=useHearth();
+  useLayoutEffect(()=>{window.scrollTo(0,0)},[step,mission]);
+  useLayoutEffect(()=>{
+    if(!modal)return;
+    const previous=document.activeElement as HTMLElement;
+    const dialog=document.getElementById('overlay') as HTMLDialogElement;
+    dialog.showModal();
+    document.body.style.overflow='hidden';
+    return ()=>{dialog.close(); document.body.style.overflow='';previous?.focus({preventScroll:true})};
+  },[modal]);
+  const View=[VillageView,LessonStudio,StudyPod,SafetyDemo,ParentDashboard][step-1];
+  return <div className="demo" data-compact={collapsed}>
+    <TopBar/>
+    <main key={step+'-'+mission} className="demo-main no-print" id="activity-scroll"><View/></main>
+    <DirectorDock/>
+    <SafetyToast/>
+    {modal && <dialog id="overlay" aria-label={modal==='portfolio'?'Portfolio':modal==='safety'?'Safety log':modal==='recap'?'Tour recap':'Share demo'}>
+      <TourSummary/><QrModal/><SafetyDrawer/><PortfolioModal/>
+    </dialog>}
+  </div>;
 }
-
-export default App;
+export default function App(){
+  const query = new URLSearchParams(location.search);
+  if(query.has('demo'))return <DemoProvider><Demo/></DemoProvider>;
+  return query.has('signup')||query.has('signin')?<AuthScreen/>:<HomePage/>;
+}

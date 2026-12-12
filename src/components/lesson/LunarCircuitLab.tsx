@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Sun, BatteryCharging, Zap, Home, Cpu, AlertTriangle, CheckCircle2, RotateCcw } from 'lucide-react';
-import { useHearth } from '../../store/hearthStore';
+import { useHearth } from '../../store/demoSession';
 
 interface LunarCircuitLabProps {
   compact?: boolean;
@@ -45,7 +45,7 @@ export const LunarCircuitLab: React.FC<LunarCircuitLabProps> = ({
           <div className="flex rounded-full border border-[#DDD4C2] bg-[#F1ECE3] p-1">
             <button
               onClick={() => updateCircuit({ mode: 'series' }, peerReaction)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ${
+              className={`rounded-full px-2.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ${
                 circuitState.mode === 'series'
                   ? 'bg-[#18231E] text-white shadow-xs'
                   : 'text-[#5A6660] hover:text-[#18231E]'
@@ -55,7 +55,7 @@ export const LunarCircuitLab: React.FC<LunarCircuitLabProps> = ({
             </button>
             <button
               onClick={() => updateCircuit({ mode: 'parallel' }, peerReaction)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ${
+              className={`rounded-full px-2.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ${
                 circuitState.mode === 'parallel'
                   ? 'bg-[#3E7C59] text-white shadow-xs'
                   : 'text-[#5A6660] hover:text-[#18231E]'
@@ -341,7 +341,7 @@ export const LunarCircuitLab: React.FC<LunarCircuitLabProps> = ({
       </div>
 
       {/* Tactile Control Deck */}
-      <div className={`mt-3.5 grid gap-2.5 ${compact ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-5'}`}>
+      <div className={`mt-3.5 grid gap-2.5 ${compact ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 md:grid-cols-5'}`}>
         <button
           onClick={() => updateCircuit({ solarOn: !circuitState.solarOn }, peerReaction)}
           className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition active:scale-[0.97] ${
@@ -439,7 +439,7 @@ export const LunarCircuitLab: React.FC<LunarCircuitLabProps> = ({
               </span>
             </div>
           </div>
-          <div className="flex h-9 items-end gap-1.5">
+          <div className="hidden h-9 items-end gap-1.5 sm:flex">
             {graphBars.map((h, i) => (
               <div
                 key={i}

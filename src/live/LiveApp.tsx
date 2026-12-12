@@ -1,3 +1,4 @@
+import { HomePage } from './HomePage';
 import React, { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Loader2 } from 'lucide-react';
@@ -64,7 +65,10 @@ export const LiveApp: React.FC<LiveAppProps> = ({ children }) => {
     );
   }
 
-  if (!session) return <AuthScreen />;
+  if (!session) {
+    const query = new URLSearchParams(window.location.search);
+    return query.has('signup') || query.has('signin') ? <AuthScreen /> : <HomePage />;
+  }
 
   if (!learners || learners.length === 0) {
     return (

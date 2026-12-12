@@ -1,3 +1,6 @@
+import { Activity } from './lesson/Activities';
+import { Art, MissionMenu } from './Shared';
+import { titles, topics, week, days, questions } from '../store/missions';
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
@@ -6,24 +9,24 @@ import {
   Volume2,
   Square,
   CheckCircle2,
-  Sparkles,
+
   Users,
   Play,
   Pause,
   RotateCcw,
   Coffee,
 } from 'lucide-react';
-import { useHearth } from '../store/hearthStore';
+import { useHearth } from '../store/demoSession';
 import type { BrainLens } from '../types/hearth';
 import { LunarCircuitLab } from './lesson/LunarCircuitLab';
 import { TextbookMode } from './lesson/TextbookMode';
 import { sfx } from '../lib/sfx';
 
 const LENSES: Array<{ id: BrainLens; label: string; sub: string; icon: React.ElementType }> = [
-  { id: 'textbook', label: 'Standard Textbook', sub: 'Parent Empathy', icon: BookOpen },
-  { id: 'visual', label: 'Visual Lab', sub: 'Playable Physics', icon: Cpu },
-  { id: 'adhd', label: 'ADHD Sprint', sub: '4-Min Micro-Quest', icon: Timer },
-  { id: 'dyslexia', label: 'Dyslexia + Voice', sub: 'Ruler & Read Aloud', icon: Volume2 },
+  { id: 'textbook', label: 'Textbook', sub: 'Read the chapter', icon: BookOpen },
+  { id: 'visual', label: 'Visual Lab', sub: 'Try the circuit', icon: Cpu },
+  { id: 'adhd', label: 'Focus sprint', sub: 'Four minutes', icon: Timer },
+  { id: 'dyslexia', label: 'Read aloud', sub: 'Reading ruler', icon: Volume2 },
 ];
 
 const SPRINT_STEPS = [
@@ -31,19 +34,19 @@ const SPRINT_STEPS = [
     id: 1,
     title: 'Spot the Series Voltage Drop',
     prompt: 'Notice why Habitat Dome dims when both modules share 1 wire loop.',
-    actionLabel: 'Mark Spotted',
+    actionLabel: 'Spotted',
   },
   {
     id: 2,
-    title: 'Flip to Parallel Branches',
+    title: 'Compare two paths',
     prompt: 'Give Habitat Dome & Rover Dock independent paths to the 12V–24V bus.',
-    actionLabel: 'Verify 100% Glow',
+    actionLabel: 'Compared',
   },
   {
     id: 3,
     title: 'Explain It to Your Table in 1 Sentence',
     prompt: '“In parallel, each branch gets full bus voltage so bulb 2 never dims!”',
-    actionLabel: 'Lock In Mastery',
+    actionLabel: 'Explained',
   },
 ];
 
@@ -51,23 +54,24 @@ const DYSLEXIA_SCRIPT =
   'In a series cir-cuit, e-lec-tri-ci-ty walks down one sin-gle road, so ev-ery room must share the same volt-age and the lights grow dim. In a par-al-lel cir-cuit, each lu-nar room gets its own di-rect branch from the so-lar bus, so the hab-i-tat dome stays at full bright-ness!';
 
 export const LessonStudio: React.FC = () => {
-  const { activeLens, setActiveLens, setActiveScene, circuitState, updateCircuit, learnerProfile, logProgress } = useHearth();
+  const { activeLens, setActiveLens, openTable, learnerProfile, mission, completed, generatedWeek, sprint:completedSteps, setSprint:setCompletedSteps, seconds:secondsLeft,setSeconds:setSecondsLeft } = useHearth();
 
-  // ADHD Sprint state
-  const [secondsLeft, setSecondsLeft] = useState(240);
+  // Focus sprint state
+
   const [timerRunning, setTimerRunning] = useState(false);
-  const [completedSteps, setCompletedSteps] = useState<number[]>([1]);
+
   const [confettiKey, setConfettiKey] = useState<number>(0);
 
   // Dyslexia state
   const [rulerY, setRulerY] = useState(110);
   const [speaking, setSpeaking] = useState(false);
+  const [unavailable,setUnavailable] = useState(false);
 
   useEffect(() => {
-    if (!timerRunning || secondsLeft <= 0) return;
+    if (!timerRunning || secondsLeft <= 0 || activeLens !== 'adhd') return;
     const id = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearInterval(id);
-  }, [timerRunning, secondsLeft]);
+  }, [timerRunning, secondsLeft, activeLens, setSecondsLeft]);
 
   useEffect(() => {
     return () => {
@@ -85,12 +89,7 @@ export const LessonStudio: React.FC = () => {
     if (!exists) {
       sfx.playSuccess();
       setConfettiKey((k) => k + 1);
-      if (id === 2 && circuitState.mode !== 'parallel') {
-        updateCircuit({ mode: 'parallel', batteryOn: true, resistorOhms: 2 }, false);
-      }
-      if (next.length === SPRINT_STEPS.length) {
-        logProgress('quest_complete', 'Finished the 4-minute circuit sprint');
-      }
+      if (next.length === SPRINT_STEPS.length) setTimerRunning(false);
     } else {
       sfx.playClick();
     }
@@ -112,14 +111,15 @@ export const LessonStudio: React.FC = () => {
         const utter = new SpeechSynthesisUtterance(DYSLEXIA_SCRIPT.replace(/-/g, ''));
         utter.rate = 0.92;
         utter.onend = () => setSpeaking(false);
-        utter.onerror = () => setSpeaking(false);
+        utter.onerror = (e) => { setSpeaking(false); if(!['canceled','interrupted'].includes(e.error)) setUnavailable(true); };
         window.speechSynthesis.speak(utter);
         return;
       } catch {
         // silent fallback below
       }
     }
-    window.setTimeout(() => setSpeaking(false), 6500);
+    setSpeaking(false);
+    setUnavailable(true);
   };
 
   const mins = Math.floor(secondsLeft / 60);
@@ -130,46 +130,29 @@ export const LessonStudio: React.FC = () => {
   const ringOffset = ringCircumference * (1 - secondsLeft / 240);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-5 sm:px-6">
-      {/* Lesson Header + Live Brain-Lens Switcher */}
-      <div className="mb-5 rounded-3xl border border-[#E5DEC9] bg-white p-5 shadow-xs">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#4F5BD5]/12 px-3 py-1 text-xs font-bold text-[#4F5BD5]">
-              <Sparkles className="h-3.5 w-3.5" />
-              The Workshop · Grade 7 Physics · MD NGSS MS-PS2-3
-            </div>
-            <h1 className="mt-1.5 font-editorial text-2xl font-bold text-[#18231E] sm:text-3xl">
-              Lunar Power Grid: Parallel vs. Series Circuits
-            </h1>
-          </div>
-
-          <button
-            onClick={() => setActiveScene('pod')}
-            className="flex shrink-0 items-center gap-2 rounded-2xl bg-[#3E7C59] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#3E7C59]/20 transition hover:bg-[#32684A] active:scale-[0.98]"
-          >
-            <Users className="h-4 w-4" />
-            Bring Circuit to Co-Op Table
-          </button>
-        </div>
-
-        {/* 4-Lens Selector */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div className="wrap">
+      <div className="page-heading">
+        <div><p className="overline">{topics[mission]} · {days[week.indexOf(mission)]} · {generatedWeek[week.indexOf(mission)].durationMins} min</p><h1>{titles[mission]}</h1></div>
+        <MissionMenu/>
+      </div>
+      {mission !== 'workshop' ? <div className={learnerProfile.traits.dyslexia?'dyslexia-font':''}><Activity/></div> : <>
+      <div className="mb-5 grid grid-cols-2 gap-2 lg:grid-cols-4">
           {LENSES.map((lens) => {
             const Icon = lens.icon;
             const active = activeLens === lens.id;
             return (
               <button
                 key={lens.id}
-                onClick={() => setActiveLens(lens.id)}
-                className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition active:scale-[0.98] ${
+                aria-pressed={active}
+                onClick={() => {window.speechSynthesis?.cancel();setSpeaking(false);setTimerRunning(false);setActiveLens(lens.id)}}
+                className={`flex items-center gap-2 rounded-2xl border p-2 sm:p-3 text-left transition active:scale-[0.98] ${
                   active
                     ? 'border-[#D96B43] bg-[#D96B43]/10 shadow-xs'
                     : 'border-[#E5DEC9] bg-[#FAF7F2]/60 hover:bg-[#FAF7F2]'
                 }`}
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  className={`hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                     active ? 'bg-[#D96B43] text-white' : 'bg-white text-[#18231E] border border-[#E5DEC9]'
                   }`}
                 >
@@ -177,13 +160,12 @@ export const LessonStudio: React.FC = () => {
                 </span>
                 <div>
                   <div className="text-xs font-bold text-[#18231E] sm:text-sm">{lens.label}</div>
-                  <div className="text-[11px] text-[#5A6660]">{lens.sub}</div>
+                  <div className="hidden sm:block text-[11px] text-[#5A6660]">{lens.sub}</div>
                 </div>
               </button>
             );
           })}
         </div>
-      </div>
 
       {/* Active Lens Body */}
       {activeLens === 'textbook' && <TextbookMode />}
@@ -193,26 +175,13 @@ export const LessonStudio: React.FC = () => {
           <div className="lg:col-span-8">
             <LunarCircuitLab />
           </div>
-          <div className="space-y-4 lg:col-span-4">
-            <div className="rounded-3xl border border-[#E5DEC9] bg-white p-5 shadow-xs">
-              <h3 className="font-editorial text-lg font-bold text-[#18231E]">Mission Brief</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#5A6660]">
-                Right now the Habitat Dome &amp; Rover Dock share a single Series wire—so voltage splits and the
-                Habitat dims. Try flipping to <strong>Parallel Branches</strong> and enabling the{' '}
-                <strong>Battery Bank</strong> to hit 100% power without overloading!
-              </p>
-              <div className="mt-4 space-y-2">
-                <div className="rounded-xl bg-[#FAF7F2] p-3 text-xs">
-                  <span className="font-bold text-[#D96B43]">Try Breaking It:</span> Slide Resistor to{' '}
-                  <strong>0Ω</strong> with 24V Parallel to watch real overload sparks!
-                </div>
-                <div className="rounded-xl bg-[#3E7C59]/10 p-3 text-xs text-[#235238]">
-                  <span className="font-bold">Optimal Target:</span> Parallel · 24V · 2Ω Resistor →{' '}
-                  <strong>100% Habitat &amp; Rover</strong>.
-                </div>
-              </div>
-            </div>
-          </div>
+          <aside className="panel lg:col-span-4">
+            <Art id="workshop" className="mb-5 w-full rounded-xl"/>
+            <h2>{completed.includes('workshop')?'Mission complete':'Your mission'}</h2>
+            <p className="mt-3">{completed.includes('workshop')?'Both modules reached full brightness. Your result is in your portfolio.':questions.workshop}</p>
+            <details className="mt-4 rounded-xl bg-[#f6f3eb] p-4 text-sm"><summary className="cursor-pointer font-bold">Need a clue?</summary><p className="mt-3">Switch to parallel branches. Enable both power sources and try 2 Ω of resistance.</p></details>
+            <button className="primary mt-5" onClick={()=>openTable('workshop')}><Users size={16}/>Bring to study table</button>
+          </aside>
         </div>
       )}
 
@@ -256,10 +225,10 @@ export const LessonStudio: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <span className="rounded-full bg-[#E09F3E]/18 px-3 py-1 text-xs font-bold text-[#8B5B0E]">
-                    Calm 4-Minute Focus Quest
+                    Focus sprint
                   </span>
                   <h2 className="mt-2 font-editorial text-2xl font-bold text-[#18231E]">
-                    3 Micro-Steps. Zero Clutter.
+                    Three steps to try
                   </h2>
                 </div>
 
@@ -280,7 +249,7 @@ export const LessonStudio: React.FC = () => {
                         cy="28"
                         r={ringRadius}
                         fill="none"
-                        stroke={timerRunning ? '#D96B43' : '#3E7C59'}
+                        stroke={timerRunning && secondsLeft>0 ? '#D96B43' : '#3E7C59'}
                         strokeWidth="4.5"
                         strokeLinecap="round"
                         strokeDasharray={ringCircumference}
@@ -293,16 +262,17 @@ export const LessonStudio: React.FC = () => {
                     </span>
                   </div>
                   <button
-                    onClick={() => setTimerRunning((r) => !r)}
+                    onClick={() => {if(!secondsLeft){setSecondsLeft(240);setTimerRunning(true)}else setTimerRunning(r=>!r)}}
                     className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D96B43] text-white transition active:scale-95"
-                    aria-label={timerRunning ? 'Pause timer' : 'Start timer'}
+                    aria-label={timerRunning && secondsLeft>0 ? 'Pause timer' : 'Start timer'}
                   >
-                    {timerRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    {timerRunning && secondsLeft>0 ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                   </button>
                   <button
                     onClick={() => {
                       setTimerRunning(false);
                       setSecondsLeft(240);
+                      setCompletedSteps([]);
                     }}
                     className="rounded-xl border border-[#E5DEC9] bg-white p-2 text-[#5A6660] hover:text-[#18231E]"
                     aria-label="Reset timer"
@@ -382,8 +352,7 @@ export const LessonStudio: React.FC = () => {
                 stay on if you unplug ONE lamp—that’s a real-world <strong>Parallel Circuit</strong>!
               </p>
               <div className="mt-4 rounded-2xl border border-[#3E7C59]/20 bg-white p-4 text-xs text-[#5A6660]">
-                <strong className="text-[#18231E]">Why Brightmind builds off-screen breaks:</strong> Short movement
-                resets replenish dopamine and prevent screen fatigue for ADHD learners.
+                <strong className="text-[#18231E]">Why Brightmind builds off-screen breaks:</strong> A change of scenery can help you return to the next task feeling ready.
               </div>
               {progressPct === 100 && (
                 <div className="mt-4 rounded-2xl bg-[#3E7C59] p-4 text-center text-sm font-bold text-white animate-toast-in">
@@ -418,6 +387,7 @@ export const LessonStudio: React.FC = () => {
             </button>
           </div>
 
+          {unavailable && <p role="status" className="notice">Voice playback is unavailable here. Use the reading ruler below.</p>}
           {/* Animated Voice Waveform when speaking */}
           {speaking && (
             <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#4F5BD5]/10 px-4 py-2.5 text-xs font-bold text-[#4F5BD5]">
@@ -436,7 +406,7 @@ export const LessonStudio: React.FC = () => {
 
           {/* Reading Focus Ruler Container */}
           <div
-            onMouseMove={(e) => {
+            onPointerMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setRulerY(Math.max(24, Math.min(rect.height - 44, e.clientY - rect.top - 22)));
             }}
@@ -476,6 +446,8 @@ export const LessonStudio: React.FC = () => {
           </div>
         </div>
       )}
+      {activeLens!=='visual' && <div className="line panel mt-5"><button className="secondary" onClick={()=>{setTimerRunning(false);window.speechSynthesis?.cancel();setSpeaking(false);setActiveLens('visual');document.getElementById('activity-scroll')?.scrollTo(0,0)}}>Open visual lab</button><button className="primary" onClick={()=>openTable('workshop')}><Users size={16}/>Join study table</button></div>}
+      </>}
     </div>
   );
 };

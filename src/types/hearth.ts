@@ -76,6 +76,7 @@ export interface CoopEvent {
 }
 
 export interface PodMessage {
+  tableId?: BuildingId;
   id: string;
   sender: string;
   senderColor?: string;

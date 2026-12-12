@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MapPin, Check, Calendar, ShieldCheck, Users } from 'lucide-react';
-import { useHearth } from '../../store/hearthStore';
+import { useHearth } from '../../store/demoSession';
 
 export const LocalCoopMap: React.FC = () => {
   const { coopEvents, rsvpEvents, toggleRsvp } = useHearth();
@@ -26,6 +26,7 @@ export const LocalCoopMap: React.FC = () => {
         </span>
       </div>
 
+      <div className="mt-4 flex flex-wrap gap-2">{coopEvents.map(e=><button className="secondary" aria-pressed={e.id===selected.id} key={e.id} onClick={()=>setSelectedId(e.id)}>{e.dateLabel} · {e.title.split(' ')[0]}</button>)}</div>
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Stylized Interactive SVG Map of Bethesda / Silver Spring / College Park / DC */}
         <div className="relative overflow-hidden rounded-2xl border border-[#E5DEC9] bg-[#EEF3EA] lg:col-span-7">
@@ -76,7 +77,8 @@ export const LocalCoopMap: React.FC = () => {
               const joined = rsvpEvents.includes(ev.id);
               return (
                 <g
-                  key={ev.id}
+                  key={ev.id} tabIndex={0} role="button" aria-label={ev.title} aria-pressed={isSelected}
+                  onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelectedId(ev.id)}}}
                   transform={`translate(${cx}, ${cy})`}
                   className="cursor-pointer"
                   onClick={() => setSelectedId(ev.id)}
@@ -106,7 +108,7 @@ export const LocalCoopMap: React.FC = () => {
                     fontWeight="800"
                     fill="#FFFFFF"
                   >
-                    {ev.familiesCount}
+                    {ev.familiesCount + Number(joined)}
                   </text>
                 </g>
               );

@@ -1,10 +1,10 @@
 import React from 'react';
-import { ShieldCheck, X, Lock, UserCheck, EyeOff, Zap, FlaskConical } from 'lucide-react';
-import { useHearth } from '../store/hearthStore';
-import { DEMO_ATTACK_CHIPS } from '../lib/sentinel';
+import { ShieldCheck, X } from 'lucide-react';
+import { useHearth } from '../store/demoSession';
+
 
 export const SafetyDrawer: React.FC = () => {
-  const { safetyDrawerOpen, setSafetyDrawerOpen, safetyEvents, sendPodMessage, mode } = useHearth();
+  const { safetyDrawerOpen, setSafetyDrawerOpen, safetyEvents } = useHearth();
 
   if (!safetyDrawerOpen) return null;
 
@@ -39,57 +39,7 @@ export const SafetyDrawer: React.FC = () => {
           </button>
         </div>
 
-        {/* Guarantees Grid */}
-        <div className="grid grid-cols-2 gap-2.5 p-4">
-          <div className="rounded-xl border border-[#E5DEC9] bg-white p-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
-              <Lock className="h-3.5 w-3.5 text-[#3E7C59]" />
-              Zero-DM Architecture
-            </div>
-            <p className="mt-1 text-[11px] text-[#5A6660]">No private 1:1 chats. Study tables only.</p>
-          </div>
-          <div className="rounded-xl border border-[#E5DEC9] bg-white p-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
-              <UserCheck className="h-3.5 w-3.5 text-[#4F5BD5]" />
-              Parent-ID Verified
-            </div>
-            <p className="mt-1 text-[11px] text-[#5A6660]">100% peers vouched by verified parents.</p>
-          </div>
-          <div className="rounded-xl border border-[#E5DEC9] bg-white p-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
-              <EyeOff className="h-3.5 w-3.5 text-[#D96B43]" />
-              0 PII Leaks Sent
-            </div>
-            <p className="mt-1 text-[11px] text-[#5A6660]">Addresses, phones & handles blocked pre-send.</p>
-          </div>
-          <div className="rounded-xl border border-[#E5DEC9] bg-white p-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
-              <Zap className="h-3.5 w-3.5 text-[#E09F3E]" />
-              Injection Shield
-            </div>
-            <p className="mt-1 text-[11px] text-[#5A6660]">Blocks jailbreaks & answer-spoiling prompts.</p>
-          </div>
-        </div>
-
-        {/* Quick Live Test (guided demo only) */}
-        {mode === 'demo' && <div className="mx-4 rounded-2xl border border-[#D96B43]/30 bg-[#D96B43]/8 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#18231E]">
-            <FlaskConical className="h-3.5 w-3.5 text-[#D96B43]" />
-            Try the safety check
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {DEMO_ATTACK_CHIPS.map((chip) => (
-              <button
-                key={chip.id}
-                onClick={() => sendPodMessage(chip.payload, 'pod-chat')}
-                className="rounded-lg border border-[#D96B43]/35 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#18231E] transition hover:bg-[#D96B43] hover:text-white active:scale-[0.97]"
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-        </div>}
-
+        <p className="p-5 text-sm leading-6 text-[#526457]">This family view shows the feedback Maya received. Private details are hidden. Messages that pass the check stay out of this log.</p>
         {/* Event Stream */}
         <div className="mt-4 flex-1 overflow-y-auto px-4 pb-6">
           <div className="mb-2 flex items-center justify-between">
@@ -111,7 +61,7 @@ export const SafetyDrawer: React.FC = () => {
               >
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="rounded-full bg-[#3E7C59]/12 px-2 py-0.5 font-bold uppercase text-[#2B5D41]">
-                    {ev.category}
+                    {ev.category==='pii'?'Personal details':ev.category==='unkind'?'Unkind words':'Answer request'}
                   </span>
                   <span className="font-mono text-[#5A6660]">
                     {ev.timestamp}
@@ -121,7 +71,7 @@ export const SafetyDrawer: React.FC = () => {
                   {ev.maskedText}
                 </p>
                 <p className="mt-2 text-xs text-[#18231E]">
-                  <span className="font-semibold text-[#3E7C59]">Kid Coaching: </span>
+                  <span className="font-semibold text-[#3E7C59]">Feedback: </span>
                   {ev.kidMessage}
                 </p>
               </div>
